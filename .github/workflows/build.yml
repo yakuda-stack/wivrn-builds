@@ -1,0 +1,112 @@
+name: build
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * *"
+
+permissions:
+  contents: read
+
+concurrency: build
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    outputs:
+      wivrn: ${{ steps.look.outputs.wivrn }}
+      release: ${{ steps.look.outputs.release }}
+      new: ${{ steps.look.outputs.new }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Look for a new WiVRn version
+        id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          source settings.env
+          wivrn="$(gh api repos/WiVRn/WiVRn/releases/latest --jq .tag_name)"
+          [[ "$wivrn" =~ ^v[0-9]+(\.[0-9]+)+$ ]]
+          release="$wivrn-$PACKAGE_REVISION"
+          known="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')"
+          new=true
+          if grep -qxF "$release" <<< "$known"; then new=false; fi
+          echo "WiVRn $wivrn, release $release, new: $new"
+          { echo "wivrn=$wivrn"; echo "release=$release"; echo "new=$new"; } >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: look
+    if: needs.look.outputs.new == 'true'
+    runs-on: ubuntu-latest
+    container: debian:13
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install packages
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends build-essential ca-certificates dpkg-dev git
+
+      - uses: actions/checkout@v7
+
+      - name: Build
+        env:
+          DEBIAN_FRONTEND: noninteractive
+          WIVRN: ${{ needs.look.outputs.wivrn }}
+        run: ./scripts/build.sh "$WIVRN"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wivrn
+          path: out/*
+          if-no-files-found: error
+
+  try:
+    needs: [look, build]
+    runs-on: ubuntu-latest
+    container:
+      image: debian:13
+      options: --cap-add SYS_NICE
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: wivrn
+          path: out
+
+      - name: Install, start and remove
+        env:
+          WIVRN: ${{ needs.look.outputs.wivrn }}
+        run: ./scripts/try.sh out "$WIVRN"
+
+  release:
+    needs: [look, build, try]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: wivrn
+          path: out
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WIVRN: ${{ needs.look.outputs.wivrn }}
+          RELEASE: ${{ needs.look.outputs.release }}
+        run: |
+          cat > notes.md <<TEXT
+          WiVRn $WIVRN as a package for Debian 13 and LMDE 7 (x86_64), unofficial build.
+
+          Source: https://github.com/WiVRn/WiVRn/tree/$WIVRN (GPL-3.0), unchanged. The build files are in this repository.
+          TEXT
+          gh release create "$RELEASE" out/* --target "$GITHUB_SHA" --title "$RELEASE" --notes-file notes.md

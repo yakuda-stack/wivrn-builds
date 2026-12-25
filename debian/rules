@@ -1,0 +1,30 @@
+#!/usr/bin/make -f
+
+export DEB_BUILD_OPTIONS += noautodbgsym nocheck
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+	dh_auto_configure -- \
+	-DCMAKE_BUILD_TYPE=RelWithDebInfo \
+	-DFETCHCONTENT_FULLY_DISCONNECTED=OFF \
+	-DGIT_TAG=$(WIVRN_TAG) \
+	-DWIVRN_BUILD_CLIENT=OFF \
+	-DWIVRN_BUILD_SERVER=ON \
+	-DWIVRN_BUILD_DASHBOARD=ON \
+	-DWIVRN_BUILD_DISSECTOR=OFF \
+	-DWIVRN_BUILD_WIVRNCTL=ON \
+	-DWIVRN_USE_VAAPI=ON \
+	-DWIVRN_USE_VULKAN_ENCODE=ON \
+	-DWIVRN_USE_X264=ON \
+	-DWIVRN_USE_NVENC=ON \
+	-DWIVRN_USE_PIPEWIRE=ON \
+	-DWIVRN_USE_SYSTEM_BOOST=ON \
+	-DWIVRN_WERROR=OFF
+
+override_dh_installsystemduser:
+	dh_installsystemduser --no-enable
+
+override_dh_makeshlibs:
+	dh_makeshlibs --no-scripts

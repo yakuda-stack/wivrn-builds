@@ -1,0 +1,108 @@
+Source: wivrn
+Section: net
+Priority: optional
+Maintainer: Yakuda <yakuda-stack@users.noreply.github.com>
+Rules-Requires-Root: no
+Build-Depends:
+ debhelper-compat (= 13),
+ bsdextrautils,
+ cmake,
+ extra-cmake-modules,
+ gettext,
+ git,
+ glslang-tools,
+ libarchive-dev,
+ libavahi-client-dev,
+ libavahi-glib-dev,
+ libavcodec-dev,
+ libavfilter-dev,
+ libavutil-dev,
+ libboost-all-dev,
+ libbsd-dev,
+ libcap-dev,
+ libcjson-dev,
+ libcli11-dev,
+ libdrm-dev,
+ libeigen3-dev,
+ libgl-dev,
+ libgl1-mesa-dev,
+ libglib2.0-dev,
+ libglib2.0-dev-bin,
+ libglu1-mesa-dev,
+ libglx-dev,
+ libkf6coreaddons-dev,
+ libkf6i18n-dev,
+ libkf6iconthemes-dev,
+ libkf6qqc2desktopstyle-dev,
+ libkirigami-dev,
+ libnotify-dev,
+ libpipewire-0.3-dev,
+ libpng-dev,
+ librsvg2-bin,
+ librsvg2-dev,
+ libssl-dev,
+ libswscale-dev,
+ libsystemd-dev,
+ libudev-dev,
+ libva-dev,
+ libvulkan-dev (>= 1.4.304),
+ libwayland-dev,
+ libx11-xcb-dev,
+ libx264-dev,
+ libxcb-randr0-dev,
+ libxrandr-dev,
+ mesa-common-dev,
+ nlohmann-json3-dev,
+ pkgconf,
+ python3,
+ qcoro-qt6-dev,
+ qml6-module-org-kde-kirigamiaddons-formcard,
+ qt6-base-dev,
+ qt6-declarative-dev,
+ qt6-tools-dev,
+ spirv-tools
+Standards-Version: 4.7.2
+Homepage: https://github.com/WiVRn/WiVRn
+
+Package: wivrn
+Architecture: amd64
+Depends:
+ ${shlibs:Depends},
+ ${misc:Depends},
+ libcap2-bin,
+ qml6-module-org-kde-coreaddons,
+ qml6-module-org-kde-desktop,
+ qml6-module-org-kde-kirigami,
+ qml6-module-org-kde-kirigamiaddons-formcard,
+ qml6-module-qt-labs-platform,
+ qml6-module-qtcore,
+ qml6-module-qtqml,
+ qml6-module-qtquick,
+ qml6-module-qtquick-controls,
+ qml6-module-qtquick-dialogs,
+ qml6-module-qtquick-layouts,
+ qml6-module-qtquick-templates
+Recommends:
+ avahi-daemon,
+ pkexec
+Suggests:
+ adb
+Provides:
+ wivrn-dashboard,
+ wivrn-server
+Conflicts:
+ wivrn-dashboard,
+ wivrn-server
+Replaces:
+ wivrn-dashboard,
+ wivrn-server
+Description: OpenXR streaming application to a standalone headset
+ WiVRn wirelessly connects a standalone VR headset to a Linux
+ computer. You can then play PCVR games on the headset while
+ processing is done on the computer.
+ .
+ It supports a wide range of headsets such as Quest 1 / 2 / Pro / 3,
+ Pico Neo 4, HTC Vive Focus 3, HTC Vive XR elite and most
+ other Android based headsets.
+ .
+ This is an unofficial build for Debian 13 and LMDE 7.

@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = configure ]; then
+    setcap CAP_SYS_NICE=+ep /usr/bin/wivrn-server || echo "wivrn: CAP_SYS_NICE could not be set, WiVRn works without it but may stutter"
+fi
+
+#DEBHELPER#
+
+exit 0
